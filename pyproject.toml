@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 [project]
 name = "prefect-xquik"
 version = "0.1.11"
-description = "Prefect tasks for scheduled Twitter search, profiles, timelines, trends, and X API workflows. Not affiliated with X Corp."
+description = "Prefect tasks for X (Twitter) automation, tweet search, account monitors, timelines & trends. Not affiliated with X Corp."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -22,11 +22,15 @@ keywords = [
     "social-media-api",
     "tweet-search",
     "twitter-api",
+    "twitter-api-alternative",
     "twitter-automation",
     "twitter-monitor",
+    "twitter-monitoring",
     "twitter-search",
+    "twitter-trends",
     "workflow-orchestration",
     "x-api",
+    "x-api-alternative",
     "xquik",
 ]
 classifiers = [

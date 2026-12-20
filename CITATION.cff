@@ -3,8 +3,8 @@ message: If you use Xquik Prefect tasks for Twitter, cite it using this metadata
 title: Xquik Prefect tasks for Twitter
 type: software
 abstract: >-
-  Prefect Twitter tasks for Xquik. Schedule a Twitter monitor, tweet search,
-  profile, timeline & trend reads and Twitter automation flows in Prefect 3.
+  Prefect X (Twitter) automation tasks for Python workflows by Xquik.
+  Schedule tweet search, account monitors, profiles, timelines, and Twitter trends in Prefect 3.
 authors:
   - name: Xquik
     website: https://xquik.com
@@ -15,7 +15,12 @@ keywords:
   - Xquik
   - Prefect Twitter
   - Twitter monitor
+  - Twitter monitoring
   - Twitter automation
+  - tweet search
+  - Twitter trends
+  - Twitter API
+  - Python Twitter API
   - Prefect
   - X API
   - data pipelines

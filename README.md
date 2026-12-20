@@ -1,13 +1,15 @@
-# Prefect Tasks for X (Twitter) Automation, Search & API Workflows
+# Prefect tasks for X (Twitter) automation, tweet search & API workflows
 
-[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)\
+[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
+
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 These Prefect tasks call the Xquik API.
 
 Use these Prefect tasks by Xquik for X (Twitter) automation & tweet search.
 Run 6 read-only tasks in Prefect 3 with your key in a block.
 
-Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
+Xquik is the world's fastest and cheapest X (Twitter) scraper service.
+It returns the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
 Xquik charges only for delivered, unique, filter-matching results and never pads rows.
 Xquik is independent and not affiliated with X Corp.
@@ -137,6 +139,11 @@ search_recent_tweets = search_tweets.with_options(
 The credentials block sends `x-api-key` and `xquik-api-contract: 2026-04-29` headers.
 
 ## Questions
+
+### How do I monitor a Twitter account or trends on a schedule?
+
+Schedule a Prefect flow with `get_user_tweets`, `search_tweets`, and `get_trends`.
+Use `flow.serve` with a cron schedule for automated X (Twitter) monitoring workflows.
 
 ### Do I need an X (Twitter) developer account?
 
