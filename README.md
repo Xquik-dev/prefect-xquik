@@ -1,4 +1,4 @@
-# Prefect tasks for X (Twitter) automation, tweet search & API workflows
+# Prefect Tasks for X (Twitter) Automation, Tweet Search & API Workflows
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
@@ -8,8 +8,7 @@ These Prefect tasks call the Xquik API.
 Use these Prefect tasks by Xquik for X (Twitter) automation & tweet search.
 Run 6 read-only tasks in Prefect 3 with your key in a block.
 
-Xquik is the world's fastest and cheapest X (Twitter) scraper service.
-It returns the most complete X (Twitter) data.
+Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
 Xquik charges only for delivered, unique, filter-matching results and never pads rows.
 Xquik is independent and not affiliated with X Corp.
