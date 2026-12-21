@@ -1,6 +1,7 @@
-# Prefect Tasks for X (Twitter) Automation, Search & API Workflows
+# Prefect Tasks for X (Twitter) Automation, Tweet Search & API Workflows
 
-[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)\
+[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
+
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
 These Prefect tasks call the Xquik API.
 
@@ -137,6 +138,11 @@ search_recent_tweets = search_tweets.with_options(
 The credentials block sends `x-api-key` and `xquik-api-contract: 2026-04-29` headers.
 
 ## Questions
+
+### How do I monitor a Twitter account or trends on a schedule?
+
+Schedule a Prefect flow with `get_user_tweets`, `search_tweets`, and `get_trends`.
+Use `flow.serve` with a cron schedule for automated X (Twitter) monitoring workflows.
 
 ### Do I need an X (Twitter) developer account?
 
