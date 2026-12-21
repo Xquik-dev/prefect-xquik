@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import re
 import tomllib
 from pathlib import Path
 
@@ -61,8 +62,19 @@ def test_readme_and_package_metadata_have_affiliation_notices() -> None:
     assert COMPACT_AFFILIATION_NOTICE in description
 
 
-def test_repository_has_no_github_actions_workflows() -> None:
-    assert not (ROOT / ".github" / "workflows").exists()
+def test_only_the_release_workflow_can_run() -> None:
+    workflows = ROOT / ".github" / "workflows"
+    release = workflows / "release.yml"
+    assert list(workflows.iterdir()) == [release]
+    source = release.read_text(encoding="utf-8")
+    assert "pull_request" not in source
+    assert 'tags: ["v*"]' in source
+    assert "workflow_dispatch:" in source
+    lines = source.splitlines()
+    actions = [line.partition("uses:")[2] for line in lines if "uses:" in line]
+    assert actions
+    for action in actions:
+        assert re.fullmatch(r" [\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+", action)
 
 
 def test_build_script_compares_repeated_builds() -> None:
