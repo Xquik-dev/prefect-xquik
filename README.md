@@ -1,12 +1,13 @@
-# Prefect Tasks for X (Twitter) Automation, Tweet Search & API Workflows
+# Prefect tasks for X (Twitter) automation, tweet search & API workflows
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-These Prefect tasks call the Xquik API.
+These Prefect tasks call the Xquik X (Twitter) API in Python.
 
-Use these Prefect tasks by Xquik for X (Twitter) automation & tweet search.
-Run 6 read-only tasks in Prefect 3 with your key in a block.
+Use these Prefect tasks by Xquik for X (Twitter) automation & Twitter search.
+Run 6 async read-only tasks in Prefect 3 with your key in a block.
+Scrape tweets, monitor Twitter accounts, read Twitter profiles & track Twitter trends on schedule.
 
 Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
 Most other Apify Actors charge before filtering or deduplication.
@@ -29,7 +30,7 @@ pip install prefect-xquik
 
 ## Store X (Twitter) API credentials
 
-Copy a key from [your Xquik account](https://dashboard.xquik.com/en/account?tab=api-keys), then register the block type.
+Copy an X (Twitter) API key from [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys), then register the block.
 
 ```bash
 prefect block register -m prefect_xquik
@@ -47,6 +48,9 @@ credentials.save("xquik", overwrite=True)
 Keep API keys in Prefect blocks. Never put them in flow source files.
 
 ## Run an X (Twitter) monitor flow in Prefect
+
+Run advanced Twitter search, Twitter scraping, or Twitter search by date in Prefect flows.
+Search tweets by date with `since_time` & `until_time`, or pass Twitter search operators.
 
 ```python
 from prefect import flow
@@ -70,7 +74,9 @@ async def twitter_signal_flow() -> dict:
 
 ## Schedule X (Twitter) automation with Prefect
 
-Serve the flow on a schedule. This run checks for new posts every 15 minutes.
+Run this flow as a scheduled Twitter monitoring tool.
+Use Prefect deployments alongside other Twitter automation tools.
+Each run checks new posts and what is trending on Twitter every 15 minutes.
 
 ```python
 if __name__ == "__main__":
@@ -99,13 +105,16 @@ Checked on 2026-12-21. See each number with its date & source on [xquik.com/en/b
 
 | Workflow step | Prefect task | Xquik endpoint |
 | --- | --- | --- |
-| Search tweets | `search_tweets` | `GET /x/tweets/search` |
-| Read 1 tweet | `get_tweet` | `GET /x/tweets/{id}` |
-| Search X (Twitter) profiles | `search_users` | `GET /x/users/search` |
-| Read 1 profile | `get_user` | `GET /x/users/{id}` |
-| Read a profile timeline | `get_user_tweets` | `GET /x/users/{id}/tweets` |
-| Read regional trends | `get_trends` | `GET /x/trends` |
+| Search tweets & Twitter posts | `search_tweets` | `GET /x/tweets/search` |
+| Run tweet lookup for 1 public tweet | `get_tweet` | `GET /x/tweets/{id}` |
+| Search X (Twitter) profiles & run Twitter user search | `search_users` | `GET /x/users/search` |
+| Read 1 profile for a Twitter profile viewer | `get_user` | `GET /x/users/{id}` |
+| Read a public Twitter timeline | `get_user_tweets` | `GET /x/users/{id}/tweets` |
+| Read regional Twitter trends & Twitter topic trends | `get_trends` | `GET /x/trends` |
 
+`search_tweets` accepts `limit` from 1 to 200, `query_type`, `since_time`, `until_time` & `cursor`.
+`get_trends` accepts `count` from 1 to 50 (default 30) and a positive `woeid`.
+`get_user_tweets` supports `cursor`, `include_replies` & `include_parent_tweet`.
 Use the [REST API](https://docs.xquik.com/api-reference/overview) for follower exports or publishing.
 
 ## Import tasks
@@ -135,7 +144,20 @@ search_recent_tweets = search_tweets.with_options(
 
 ## API contract
 
-The credentials block sends `x-api-key` and `xquik-api-contract: 2026-04-29` headers.
+The credentials block calls `https://xquik.com/api/v1` with a 30-second default timeout.
+It sends `x-api-key` and `xquik-api-contract: 2026-04-29` headers.
+
+## X (Twitter) API pricing and rate limits
+
+Pay-as-you-go X (Twitter) API pricing costs $0.00015 per delivered tweet, profile, or trend request.
+Empty filtered searches cost nothing.
+Monthly plans start at $20 a month, down to $0.00012 per credit on Business.
+Unused plan credits carry over every billing period.
+Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) and X (Twitter) API cost before scheduling flows.
+
+Read endpoints allow 500 requests per second per account.
+Requests over the limit return HTTP `429` (`rate_limit_exceeded`) with a `Retry-After` header.
+See the [rate limits guide](https://docs.xquik.com/guides/rate-limits) to avoid Twitter rate limit exceeded errors.
 
 ## Questions
 
@@ -146,13 +168,14 @@ Use `flow.serve` with a cron schedule for automated X (Twitter) monitoring workf
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads need only an Xquik API key.
-Private reads & account actions need a connected X (Twitter) account.
+No. Run Twitter search without account credentials using 1 Xquik API key.
+This package runs public reads only with no X (Twitter) developer account.
+Posting and X account actions need a connected X account.
 
 ### Is this the official X (Twitter) API?
 
-No. Xquik runs its own REST API.
-This package calls that API, not the official X (Twitter) API.
+No. Xquik runs an independent [X (Twitter) API alternative](https://docs.xquik.com/alternatives/x-api) with its own REST API.
+This Python X (Twitter) API package calls Xquik, not the official X (Twitter) API.
 
 ## More Xquik tools
 
@@ -181,5 +204,9 @@ bin/check-local
 - Ask usage questions through the [organization support policy](https://github.com/Xquik-dev/.github/blob/main/SUPPORT.md).
 - Report vulnerabilities through the [security policy](SECURITY.md).
 - Read the [contribution guide](CONTRIBUTING.md).
+
+## License
+
+`prefect-xquik` uses the [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) license.
 
 Xquik is an independent third-party service. Not affiliated with X Corp. "Twitter" and "X" are trademarks of X Corp.
