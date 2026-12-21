@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 [project]
 name = "prefect-xquik"
 version = "0.1.11"
-description = "Prefect tasks for scheduled Twitter search, profiles, timelines, trends & X (Twitter) automation. Run Twitter monitors & X API workflows. Not affiliated with X Corp."
+description = "Prefect tasks for X (Twitter) data API from $0.00015 per result. Run scheduled Twitter search, profiles, timelines, trends & Twitter automation. Not affiliated with X Corp."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
@@ -30,6 +30,13 @@ keywords = [
     "workflow-orchestration",
     "x-api",
     "x-api-alternative",
+    "twitter-api-alternative",
+    "x-data-api",
+    "twitter-data-api",
+    "pay-per-use",
+    "guest-wallets",
+    "mpp",
+    "mcp",
     "xquik",
 ]
 classifiers = [
@@ -54,6 +61,9 @@ dependencies = [
 [project.urls]
 Documentation = "https://docs.xquik.com/guides/prefect"
 Homepage = "https://docs.xquik.com/guides/prefect"
+Signup = "https://dashboard.xquik.com/en/signup"
+Pricing = "https://docs.xquik.com/guides/billing"
+LLMs = "https://xquik.com/llms.txt"
 Changelog = "https://github.com/Xquik-dev/prefect-xquik/blob/main/CHANGELOG.md"
 Issues = "https://github.com/Xquik-dev/prefect-xquik/issues"
 Source = "https://github.com/Xquik-dev/prefect-xquik"

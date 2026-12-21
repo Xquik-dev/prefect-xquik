@@ -1,9 +1,9 @@
-# Prefect tasks for X (Twitter) automation, tweet search & API workflows
+# Prefect Tasks for X (Twitter) Automation, Tweet Search & API Workflows
 
 [![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
 
 [Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-These Prefect tasks call the Xquik X (Twitter) API in Python.
+These Prefect tasks call the Xquik X (Twitter) data API in Python.
 
 Use these Prefect tasks by Xquik for X (Twitter) automation & Twitter search.
 Run 6 async read-only tasks in Prefect 3 with your key in a block.
@@ -30,6 +30,7 @@ pip install prefect-xquik
 
 ## Store X (Twitter) API credentials
 
+Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
 Copy an X (Twitter) API key from [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys), then register the block.
 
 ```bash
@@ -153,11 +154,18 @@ Pay-as-you-go X (Twitter) API pricing costs $0.00015 per delivered tweet, profil
 Empty filtered searches cost nothing.
 Monthly plans start at $20 a month, down to $0.00012 per credit on Business.
 Unused plan credits carry over every billing period.
-Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) and X (Twitter) API cost before scheduling flows.
+Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or check [billing](https://dashboard.xquik.com/en/billing) before scheduling flows.
 
 Read endpoints allow 500 requests per second per account.
-Requests over the limit return HTTP `429` (`rate_limit_exceeded`) with a `Retry-After` header.
+Requests over the limit return HTTP `429` with code `rate_limit_exceeded` and a `Retry-After` header.
 See the [rate limits guide](https://docs.xquik.com/guides/rate-limits) to avoid Twitter rate limit exceeded errors.
+
+## Accountless access & remote MCP
+
+Need accountless REST access outside Prefect flows?
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at $10 with no signup, at $0.00015 per result.
+For per-call HTTP 402 reads with Tempo USDC, follow the [MPP quickstart](https://docs.xquik.com/mpp/quickstart).
+For MCP clients, connect `https://xquik.com/mcp` per the [MCP guide](https://docs.xquik.com/mcp/overview).
 
 ## Questions
 
@@ -188,6 +196,7 @@ This Python X (Twitter) API package calls Xquik, not the official X (Twitter) AP
 - X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack), [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik), [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex), [Supabase](https://github.com/Xquik-dev/xquik-supabase) & [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik).
 - X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode) & [Raycast](https://github.com/Xquik-dev/xquik-raycast).
 - [Xquik X (Twitter) API & scraper](https://xquik.com) and the [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview).
+- [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt) & [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
 
 ## Develop locally
 
