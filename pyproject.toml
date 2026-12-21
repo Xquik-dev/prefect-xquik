@@ -8,7 +8,7 @@ build-backend = "hatchling.build"
 [project]
 name = "prefect-xquik"
 version = "0.1.11"
-description = "Prefect tasks for X (Twitter) automation, Twitter search, monitors, timelines, trends & X API workflows. Not affiliated with X Corp."
+description = "Prefect tasks for scheduled Twitter search, profiles, timelines, trends & X (Twitter) automation. Run Twitter monitors & X API workflows. Not affiliated with X Corp."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
