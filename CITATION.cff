@@ -4,8 +4,9 @@ title: Xquik Prefect Tasks for X (Twitter) Automation
 type: software
 abstract: >-
   Prefect X (Twitter) automation tasks & X (Twitter) data API client for Python
-  workflows by Xquik. Schedule a Twitter monitor, tweet search, profiles,
-  timelines, and Twitter trends in Prefect 3.
+  workflows by Xquik from $0.00015 per result. Schedule a Twitter monitor,
+  tweet search for posts and tweets, profiles, timelines, and Twitter trends in
+  Prefect 3. Not affiliated with X Corp.
 authors:
   - name: Xquik
     website: https://xquik.com
