@@ -19,12 +19,19 @@ keywords = [
     "prefect-collection",
     "prefect-integration",
     "prefect-twitter",
+    "scrape-tweets",
+    "search-tweets",
     "social-media-api",
     "tweet-scraper",
     "tweet-search",
     "twitter-api",
+    "twitter-api-alternative",
+    "twitter-api-pricing",
     "twitter-api-python",
     "twitter-automation",
+    "twitter-bot",
+    "twitter-data-api",
+    "twitter-mcp",
     "twitter-monitor",
     "twitter-monitoring",
     "twitter-scraper",
@@ -32,18 +39,20 @@ keywords = [
     "twitter-timeline",
     "twitter-trends",
     "twitter-user-search",
+    "twitterapi-io",
+    "twitterapi-io-alternative",
     "workflow-orchestration",
     "x-api",
     "x-api-alternative",
-    "twitter-api-alternative",
+    "x-api-pricing",
+    "x-automation",
     "x-data-api",
-    "twitter-data-api",
+    "x-mcp",
+    "x-trends",
     "pay-per-use",
     "guest-wallets",
     "mpp",
     "mcp",
-    "twitter-mcp",
-    "x-mcp",
     "xquik",
 ]
 classifiers = [
@@ -70,11 +79,15 @@ Documentation = "https://docs.xquik.com/guides/prefect"
 Homepage = "https://docs.xquik.com/guides/prefect"
 Signup = "https://dashboard.xquik.com/en/signup"
 Pricing = "https://docs.xquik.com/guides/billing"
+"TwitterAPI.io Migration" = "https://docs.xquik.com/alternatives/twitterapi-io"
+"Guest Wallets" = "https://docs.xquik.com/guides/guest-wallets"
+"MCP Guide" = "https://docs.xquik.com/mcp/overview"
 LLMs = "https://xquik.com/llms.txt"
 Changelog = "https://github.com/Xquik-dev/prefect-xquik/blob/main/CHANGELOG.md"
 Issues = "https://github.com/Xquik-dev/prefect-xquik/issues"
 Source = "https://github.com/Xquik-dev/prefect-xquik"
 "Xquik API Reference" = "https://docs.xquik.com/api-reference/overview"
+"Xquik Platform" = "https://xquik.com"
 
 [project.entry-points."prefect.collections"]
 prefect_xquik = "prefect_xquik"
