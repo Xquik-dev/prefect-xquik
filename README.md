@@ -52,8 +52,8 @@ Keep API keys in Prefect blocks. Never put them in flow source files.
 
 ## Run an X (Twitter) monitor flow in Prefect
 
-Run Twitter advanced search, Twitter scraping, or Twitter search by date in Prefect flows.
-Search tweets by date with `since_time` and `until_time`, paginate with `cursor`, or pass Twitter search operators.
+Run advanced Twitter search, Twitter scraping, or Twitter search by date in Prefect flows.
+Search tweets by date with `since_time` and `until_time`, paginate with `cursor`, or pass Twitter search operators for Twitter advanced search.
 
 ```python
 from prefect import flow
@@ -262,8 +262,8 @@ Use `flow.serve` with a cron schedule for automated X (Twitter) monitoring workf
 
 ### Do I need an X (Twitter) developer account?
 
-No. Public reads and search run on Xquik's own infrastructure using 1 Xquik API key and no X account or X (Twitter) developer account.
-This package runs public reads only.
+No. Run Twitter search without account credentials on Xquik's infrastructure using 1 Xquik API key and no X account or X (Twitter) developer account.
+Public reads and search run on Xquik's own infrastructure, and this package runs public reads only.
 Connected X accounts serve only posting and write actions such as creating posts, replies, likes, reposts, bookmarks, follows, and direct messages.
 
 ### Is this the official X (Twitter) API?
