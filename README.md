@@ -122,7 +122,7 @@ Checked on 2026-12-21. See each number with its date and source on [xquik.com/en
 
 Paginated tasks return `has_next_page` and `next_cursor`.
 Pass `next_cursor` back as `cursor` to read the next page.
-Use the [REST API](https://docs.xquik.com/api-reference/overview) for follower exports, 1-second monitors, or connected-account publishing.
+Use the [REST API](https://docs.xquik.com/api-reference/overview) for follower exports, monitors that check every second, or connected-account publishing.
 
 ## Import tasks
 
@@ -171,7 +171,7 @@ Monthly plans save up to 20% versus PAYG, and unused plan credits carry over eve
 Xquik has no free plan and offers no free tier on marketplaces.
 Across Xquik products, action credit costs follow this schedule.
 
-- Public reads for tweets, profiles, followers, replies, and trends cost 1 credit per delivered result.
+- Public reads for tweets, profiles, followers, and replies cost 1 credit per delivered result, and trend reads cost 1 credit per request.
 - AI post analysis costs 2 credits per analyzed post, and X Articles cost 5 credits per article.
 - Posts and replies cost 30 credits each, plus 2 credits per started MB of attached media.
 - DMs and standard writes such as likes, reposts, follows, bookmarks, and media uploads cost 10 credits each.
@@ -188,7 +188,7 @@ See the [rate limits guide](https://docs.xquik.com/guides/rate-limits) to avoid 
 ## Migrate from TwitterAPI.io
 
 TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
-Xquik is the fastest, cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result, with 0 credits on empty calls, retries, failed requests, and filtered rows.
+Xquik is the fastest, cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result, with 0 credits on empty calls, failed requests, and filtered rows.
 Both APIs authenticate with `x-api-key` and paginate with `has_next_page` and `next_cursor`.
 
 Replace discontinued TwitterAPI.io HTTP tasks in Prefect flows with these typed async tasks.
