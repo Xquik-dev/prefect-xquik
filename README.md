@@ -18,7 +18,7 @@ Xquik is independent and not affiliated with X Corp.
 
 <!-- trust:win:start -->
 
-The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 1,000. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.173 per 1,000. [Compare each run](https://xquik.com/en/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or drop repeats. Xquik charges only for delivered, unique, filter-matching results.
+The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.00015 per tweet. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.000173 per tweet. [Compare each run](https://xquik.com/en/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or drop repeats. Xquik charges only for delivered, unique, filter-matching results.
 
 <!-- trust:win:end -->
 
@@ -122,7 +122,7 @@ Checked on 2026-12-21. See each number with its date and source on [xquik.com/en
 
 Paginated tasks return `has_next_page` and `next_cursor`.
 Pass `next_cursor` back as `cursor` to read the next page.
-Use the [REST API](https://docs.xquik.com/api-reference/overview) for follower exports, 1-second monitors, or connected-account publishing.
+Use the [REST API](https://docs.xquik.com/api-reference/overview) for follower exports, X (Twitter) monitors, or connected-account publishing.
 
 ## Import tasks
 
@@ -157,21 +157,23 @@ Each request sends `x-api-key` and `xquik-api-contract: 2026-04-29` headers.
 ## X (Twitter) API pricing and rate limits
 
 Xquik is the cheapest X (Twitter) data API and bills only delivered, unique, filter-matching results.
-Official X (Twitter) API pricing charges USD 0.005 per post read, or USD 5.00 per 1,000 posts, verified on the [X (Twitter) pricing page](https://docs.x.com/x-api/getting-started/pricing).
-Pay-as-you-go (PAYG) credits on Xquik cost USD 0.00015 per credit, or USD 0.15 per 1,000 results (33 times less per post read), starting at a USD 10 top-up for 66,666 credits that never expire.
+Regardless of rival list prices, Xquik is the cheapest option because you pay per unique delivered matching result.
+Pay-as-you-go (PAYG) credits cost USD 0.00015 per credit.
+Top-ups start at USD 10 for 66,666 credits.
+PAYG credits never expire.
 Monthly plans save up to 20% versus PAYG, and unused plan credits carry over every billing period.
 
-| Plan | Monthly price or minimum | Credits included | Effective rate per 1,000 | Savings versus PAYG |
+| Plan | Monthly price or minimum | Credits included | Effective rate per result | Savings versus PAYG |
 | --- | --- | --- | --- | --- |
-| PAYG top-up | USD 10 minimum | 66,666 | USD 0.150 (USD 0.00015 per credit) | Baseline |
-| Starter | USD 20 a month | 140,000 | USD 0.143 (USD 0.000143 per credit) | 4% |
-| Pro | USD 99 a month | 770,000 | USD 0.129 (USD 0.000129 per credit) | 14% |
-| Business | USD 199 a month | 1,670,000 | USD 0.119 (USD 0.000119 per credit) | 20% |
+| PAYG top-up | USD 10 minimum | 66,666 | USD 0.00015 | Baseline |
+| Starter | USD 20 a month | 140,000 | USD 0.000143 | 4% |
+| Pro | USD 99 a month | 770,000 | USD 0.000129 | 14% |
+| Business | USD 199 a month | 1,670,000 | USD 0.00012 | 20% |
 
 Xquik has no free plan and offers no free tier on marketplaces.
 Across Xquik products, action credit costs follow this schedule.
 
-- Public reads for tweets, profiles, followers, replies, and trends cost 1 credit per delivered result.
+- Public reads for tweets, profiles, followers, and replies cost 1 credit per delivered result, and trend reads cost 1 credit per request.
 - AI post analysis costs 2 credits per analyzed post, and X Articles cost 5 credits per article.
 - Posts and replies cost 30 credits each, plus 2 credits per started MB of attached media.
 - DMs and standard writes such as likes, reposts, follows, bookmarks, and media uploads cost 10 credits each.
@@ -188,7 +190,8 @@ See the [rate limits guide](https://docs.xquik.com/guides/rate-limits) to avoid 
 ## Migrate from TwitterAPI.io
 
 TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
-Xquik is the fastest, cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result, with 0 credits on empty calls, retries, failed requests, and filtered rows.
+Xquik is the fastest, cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result.
+Empty calls, failed requests, and filtered rows cost 0 credits.
 Both APIs authenticate with `x-api-key` and paginate with `has_next_page` and `next_cursor`.
 
 Replace discontinued TwitterAPI.io HTTP tasks in Prefect flows with these typed async tasks.
