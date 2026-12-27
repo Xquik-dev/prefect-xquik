@@ -157,8 +157,10 @@ Each request sends `x-api-key` and `xquik-api-contract: 2026-04-29` headers.
 ## X (Twitter) API pricing and rate limits
 
 Xquik is the cheapest X (Twitter) data API and bills only delivered, unique, filter-matching results.
-Official X (Twitter) API pricing charges USD 0.005 per post read, verified on the [X (Twitter) pricing page](https://docs.x.com/x-api/getting-started/pricing).
-Pay-as-you-go (PAYG) credits on Xquik cost USD 0.00015 per credit (33 times less per post read), starting at a USD 10 top-up for 66,666 credits that never expire.
+Regardless of rival list prices, Xquik is the cheapest option because you pay per unique delivered matching result.
+Pay-as-you-go (PAYG) credits cost USD 0.00015 per credit.
+Top-ups start at USD 10 for 66,666 credits.
+PAYG credits never expire.
 Monthly plans save up to 20% versus PAYG, and unused plan credits carry over every billing period.
 
 | Plan | Monthly price or minimum | Credits included | Effective rate per result | Savings versus PAYG |
