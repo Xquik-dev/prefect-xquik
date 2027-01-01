@@ -137,7 +137,8 @@ Xquik bills only delivered, unique, filter-matching results, with no subscriptio
 | Active keyword monitor | Flat 60 credits per hour (1,440 credits a day) | USD 0.0090 per hour (USD 0.216 a day PAYG, USD 0.0072 per hour Business) | Flat rate at any monitor count. Keyword searches can take an hour or more between checks. Checks, stored events, SSE, and signed webhooks included. |
 | Empty, filtered, or failed calls | 0 credits | USD 0 | Bad inputs, estimates, exports in all 7 formats (CSV, HTML, JSON, Markdown, PDF, TXT, and XLSX), empty searches, and failed reads cost 0 credits. Failed write actions cost 0 credits, while a completed X sign-in before a failed write stays charged in `signInCredits` (10 credits for 1 sign-in or 20 for 2, failed sign-ins refunded). |
 
-Read endpoints allow 500 requests per second, resource changes allow 6,000 per minute, and connected X actions allow 120 per minute (`Retry-After` sent on HTTP `429`).
+Standard rate limits allow 500 reads per second and 6,000 changes per minute per account, including connected X write actions.
+Requests over a limit return HTTP `429` with a `Retry-After` header.
 See the [billing guide](https://docs.xquik.com/guides/billing), [billing](https://dashboard.xquik.com/en/billing), and [rate limits guide](https://docs.xquik.com/guides/rate-limits).
 
 ## Accountless access and remote MCP
