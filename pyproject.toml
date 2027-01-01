@@ -70,7 +70,7 @@ classifiers = [
 dependencies = [
     "httpx>=0.28.1",
     "pydantic>=2.13.4",
-    "prefect>=3.8.3",
+    "prefect>=3.9.8",
     "typing-extensions>=4.16.0",
 ]
 
