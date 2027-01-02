@@ -1,45 +1,20 @@
-# Prefect tasks for X (Twitter) automation, tweet search, and API workflows
+# Prefect Twitter tasks for X (Twitter) data pipelines
 
-[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
+This Prefect Twitter package provides 6 async read-only Prefect 3 tasks and a credentials block for building a scheduled Twitter data pipeline over the [Xquik X (Twitter) API](https://xquik.com) in Python.
+Public reads need no X developer account and no connected X account. Posting and other writes need a connected X account.
 
-[Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
-These Prefect tasks call the [Xquik X (Twitter) data API](https://xquik.com) in Python, documented at [docs.xquik.com](https://docs.xquik.com).
+Building general Python scripts, follower exports, async clients, or connected-account writes outside Prefect? Start with the full Python SDK in [`x-twitter-scraper-python`](https://github.com/Xquik-dev/x-twitter-scraper-python).
 
-Use these Prefect tasks by Xquik for X (Twitter) automation and Twitter search.
-Run 6 async read-only tasks in Prefect 3 with your API key stored in a credentials block.
-Search tweets and posts, scrape tweets, monitor Twitter accounts, read Twitter profiles, and track Twitter trends on schedule.
+## Install the Prefect Twitter tasks
 
-Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
-Most other Apify Actors charge before filtering or deduplication.
-Xquik charges only for delivered, unique, filter-matching results and never pads rows.
-Public reads and search run on Xquik's own infrastructure without an X account or X (Twitter) developer account.
-Connected X accounts serve only posting and write actions.
-Xquik is independent and not affiliated with X Corp.
-
-<!-- trust:win:start -->
-
-The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.15 per 1,000. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.173 per 1,000. [Compare each run](https://xquik.com/en/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or drop repeats. Xquik charges only for delivered, unique, filter-matching results.
-
-<!-- trust:win:end -->
-
-## Install the Prefect X (Twitter) tasks
-
-The package requires Python 3.11 or newer.
+Install [`prefect-xquik` on PyPI](https://pypi.org/project/prefect-xquik/) (requires Python 3.11 or newer and Prefect 3).
 
 ```bash
 pip install prefect-xquik
-```
-
-## Store X (Twitter) API credentials
-
-Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup).
-Copy an X (Twitter) API key from [dashboard.xquik.com](https://dashboard.xquik.com/en/api-keys), then register the block.
-
-```bash
 prefect block register -m prefect_xquik
 ```
 
-Create a Prefect block in the UI or with Python.
+Sign up at [dashboard.xquik.com/en/signup](https://dashboard.xquik.com/en/signup), copy an API key from [dashboard.xquik.com/en/api-keys](https://dashboard.xquik.com/en/api-keys), and store it in a Prefect block (never in flow source files).
 
 ```python
 from prefect_xquik import XquikCredentials
@@ -48,12 +23,9 @@ credentials = XquikCredentials(api_key="your_xquik_api_key_here")
 credentials.save("xquik", overwrite=True)
 ```
 
-Keep API keys in Prefect blocks. Never put them in flow source files.
+## Run a Twitter data pipeline flow in Prefect
 
-## Run an X (Twitter) monitor flow in Prefect
-
-Run advanced Twitter search, Twitter scraping, or Twitter search by date in Prefect flows.
-Search tweets by date with `since_time` and `until_time`, paginate with `cursor`, or pass Twitter search operators for Twitter advanced search.
+Combine `search_tweets` and `get_trends` inside an async Prefect flow, then schedule it with `flow.serve` to build a recurring Twitter data pipeline.
 
 ```python
 from prefect import flow
@@ -73,20 +45,64 @@ async def twitter_signal_flow() -> dict:
     trends = await get_trends(credentials, woeid=1, count=10)
 
     return {"tweets": tweets, "trends": trends}
-```
 
-## Schedule X (Twitter) automation with Prefect
 
-Run this flow as a scheduled Twitter monitoring tool.
-Use Prefect deployments alongside other Twitter automation tools.
-Each run checks new posts and what is trending on Twitter every 15 minutes.
-
-```python
 if __name__ == "__main__":
     twitter_signal_flow.serve(name="twitter-monitor", cron="*/15 * * * *")
 ```
 
+The flow returns raw Xquik JSON dictionaries from each task.
+
+```json
+{
+  "tweets": {
+    "tweets": [{ "id": "2102761519985332442", "text": "Example Prefect workflow update." }],
+    "has_next_page": true,
+    "next_cursor": "DAACCgACGRElMJcAAA"
+  },
+  "trends": {
+    "trends": [{ "name": "#Python", "rank": 1 }]
+  }
+}
+```
+
 Next, read the [Xquik Prefect guide](https://docs.xquik.com/guides/prefect), the [task table](#tasks), or the [Prefect workflow docs](https://docs.prefect.io/v3/how-to-guides/workflows/write-and-run).
+
+## Tasks
+
+| Workflow step | Prefect task | Xquik endpoint |
+| --- | --- | --- |
+| Search tweets and posts | `search_tweets` | `GET /api/v1/x/tweets/search` |
+| Look up 1 public tweet | `get_tweet` | `GET /api/v1/x/tweets/{id}` |
+| Search Twitter users | `search_users` | `GET /api/v1/x/users/search` |
+| Read 1 user profile | `get_user` | `GET /api/v1/x/users/{id}` |
+| Read a user timeline | `get_user_tweets` | `GET /api/v1/x/users/{id}/tweets` |
+| Read regional Twitter trends | `get_trends` | `GET /api/v1/x/trends` |
+
+- `search_tweets` accepts `limit` (1 to 200), `query_type` (`"Latest"` or `"Top"`), `since_time`, `until_time`, and `cursor`.
+- `get_user` and `get_user_tweets` accept a username (with or without `@`) or numeric user ID. `get_user_tweets` also accepts `cursor`, `include_replies`, and `include_parent_tweet`.
+- `get_trends` accepts `count` (1 to 50, default 30) and positive `woeid` (default `1` for worldwide).
+- Paginated tasks return `has_next_page` and `next_cursor`, and every task supports Prefect's `with_options(retries=2, retry_delay_seconds=10)`.
+- `XquikCredentials` calls `https://xquik.com/api/v1` with a 30-second timeout, sending `x-api-key` and `xquik-api-contract: 2026-04-29`.
+- Use [`x-twitter-scraper-python`](https://github.com/Xquik-dev/x-twitter-scraper-python) or the [REST API](https://docs.xquik.com/api-reference/overview) for follower exports, real-time monitors, or connected-account posting.
+
+## Demo and benchmarks
+
+[![Framer builds a tweet ticker with Xquik](https://img.youtube.com/vi/4UOSpoOoC3Y/maxresdefault.jpg)](https://youtu.be/4UOSpoOoC3Y?t=367)
+
+[Watch Framer build a tweet ticker with Xquik, from 6:07](https://youtu.be/4UOSpoOoC3Y?t=367).
+These Prefect Twitter tasks call the [Xquik X (Twitter) data API](https://xquik.com) in Python, documented at [docs.xquik.com](https://docs.xquik.com).
+
+Xquik is the world's fastest and cheapest X (Twitter) scraper service with the most complete X (Twitter) data.
+Most other Apify Actors charge before filtering or deduplication.
+Xquik charges only for delivered, unique, filter-matching results and never pads rows.
+Xquik is independent and not affiliated with X Corp.
+
+<!-- trust:win:start -->
+
+The Xquik REST API read 45 tweets per second on 2026-10-15. That cost $0.00015 per tweet. The fastest of 4 rival Actors read 12.5 per second. The cheapest cost $0.000173 per tweet. [Compare each run](https://xquik.com/en/benchmarks#benchmark-x-tweet-scraper). Most rival Actors charge before they filter or drop repeats. Xquik charges only for delivered, unique, filter-matching results.
+
+<!-- trust:win:end -->
 
 <!-- trust:start -->
 
@@ -96,102 +112,51 @@ Next, read the [Xquik Prefect guide](https://docs.xquik.com/guides/prefect), the
 [![X (Twitter) API p99 server read time](https://img.shields.io/endpoint?url=https%3A%2F%2Fxquik.com%2Fbadges%2Frest-p99.json)](https://xquik.com/en/benchmarks#speed)
 [![OpenSSF Best Practices](https://www.bestpractices.dev/projects/13728/badge)](https://www.bestpractices.dev/projects/13728)
 
-- 880+ downloads of prefect-xquik on PyPI ([source](https://pypistats.org/packages/prefect-xquik)) <!-- trust:pypi-prefect-xquik 887 -->
+- 910+ downloads of prefect-xquik on PyPI ([source](https://pypistats.org/packages/prefect-xquik)) <!-- trust:pypi-prefect-xquik 910 -->
 - 24.2 s p99 REST server read time over 7 days, failures included ([source](https://xquik.com/en/benchmarks#speed)) <!-- trust:rest-p99 24197 -->
 - This repo meets the OpenSSF Best Practices passing criteria ([source](https://www.bestpractices.dev/projects/13728)) <!-- trust:openssf-prefect-xquik 1 -->
 
-Checked on 2026-12-21. See each number with its date and source on [xquik.com/en/benchmarks](https://xquik.com/en/benchmarks) or as [JSON](https://xquik.com/trust.json).
+Checked on 2026-12-28. See each number with its date and source on [xquik.com/en/benchmarks](https://xquik.com/en/benchmarks) or as [JSON](https://xquik.com/trust.json).
 
 <!-- trust:end -->
 
-## Tasks
-
-| Workflow step | Prefect task | Xquik endpoint |
-| --- | --- | --- |
-| Search tweets and Twitter posts | `search_tweets` | `GET /api/v1/x/tweets/search` |
-| Run tweet lookup for 1 public tweet | `get_tweet` | `GET /api/v1/x/tweets/{id}` |
-| Search X (Twitter) profiles and run Twitter user search | `search_users` | `GET /api/v1/x/users/search` |
-| Read 1 profile for a Twitter profile viewer | `get_user` | `GET /api/v1/x/users/{id}` |
-| Read a public Twitter timeline | `get_user_tweets` | `GET /api/v1/x/users/{id}/tweets` |
-| Read regional Twitter trends and Twitter topic trends | `get_trends` | `GET /api/v1/x/trends` |
-
-- `search_tweets` accepts `limit` from 1 to 200, `query_type` (`"Latest"` or `"Top"`), `since_time`, `until_time`, and `cursor`.
-- `get_user` and `get_user_tweets` accept a username (with or without `@`) or a numeric user ID.
-- `get_user_tweets` accepts `cursor`, `include_replies`, and `include_parent_tweet`.
-- `get_trends` accepts `count` from 1 to 50 (default 30) and a positive `woeid` (default 1 for worldwide).
-
-Paginated tasks return `has_next_page` and `next_cursor`.
-Pass `next_cursor` back as `cursor` to read the next page.
-Use the [REST API](https://docs.xquik.com/api-reference/overview) for follower exports, 1-second monitors, or connected-account publishing.
-
-## Import tasks
-
-```python
-from prefect_xquik import (
-    get_trends,
-    get_tweet,
-    get_user,
-    get_user_tweets,
-    search_tweets,
-    search_users,
-)
-```
-
-Tasks return raw Xquik JSON dictionaries and support Prefect's `with_options`.
-
-```python
-from prefect_xquik import search_tweets
-
-search_recent_tweets = search_tweets.with_options(
-    name="Search recent tweets",
-    retries=2,
-    retry_delay_seconds=10,
-)
-```
-
-## API contract
-
-`XquikCredentials` calls `https://xquik.com/api/v1` with a 30-second default timeout.
-Each request sends `x-api-key` and `xquik-api-contract: 2026-04-29` headers.
-
 ## X (Twitter) API pricing and rate limits
 
-Xquik is the cheapest X (Twitter) data API and bills only delivered, unique, filter-matching results.
-Official X (Twitter) API pricing charges USD 0.005 per post read, or USD 5.00 per 1,000 posts, verified on the [X (Twitter) pricing page](https://docs.x.com/x-api/getting-started/pricing).
-Pay-as-you-go (PAYG) credits on Xquik cost USD 0.00015 per credit, or USD 0.15 per 1,000 results (33 times less per post read), starting at a USD 10 top-up for 66,666 credits that never expire.
-Monthly plans save up to 20% versus PAYG, and unused plan credits carry over every billing period.
+Xquik bills only delivered, unique, filter-matching results, with no subscription required and no free tier on xquik.com or marketplaces.
 
-| Plan | Monthly price or minimum | Credits included | Effective rate per 1,000 | Savings versus PAYG |
-| --- | --- | --- | --- | --- |
-| PAYG top-up | USD 10 minimum | 66,666 | USD 0.150 (USD 0.00015 per credit) | Baseline |
-| Starter | USD 20 a month | 140,000 | USD 0.143 (USD 0.000143 per credit) | 4% |
-| Pro | USD 99 a month | 770,000 | USD 0.129 (USD 0.000129 per credit) | 14% |
-| Business | USD 199 a month | 1,670,000 | USD 0.119 (USD 0.000119 per credit) | 20% |
+| Plan or operation | Price or credit cost | Effective rate | Notes |
+| --- | --- | --- | --- |
+| Pay-as-you-go (PAYG) top-up | USD 10 for 66,666 credits | USD 0.15 per 1,000 (USD 0.00015 per credit) | Credits never expire. |
+| Starter plan | USD 20 a month for 140,000 credits | USD 0.143 per 1,000 (USD 0.000143) | Saves 4% versus PAYG. Unused credits carry over. |
+| Pro plan | USD 99 a month for 770,000 credits | USD 0.129 per 1,000 (USD 0.000129) | Saves 14% versus PAYG. Unused credits carry over. |
+| Business plan | USD 199 a month for 1,670,000 credits | USD 0.120 per 1,000 (USD 0.00012) | Saves 20% versus PAYG. Unused credits carry over. |
+| Bank transfer | Over USD 1,000 | USD 0.10 per 1,000 (USD 0.00010 per credit) | Saves 33% versus PAYG. |
+| Public reads and trends | 1 credit per result or trend call | USD 0.00015 PAYG | Tweets, profiles, followers, replies, and trends. AI analysis costs 2 credits, and X Articles cost 5 credits. |
+| Writes and DMs | 30 credits post or reply, 10 credits other writes | USD 0.0045 or USD 0.0015 PAYG | Posts add 2 credits per started MB of media across the 26 write endpoints. |
+| Active account or post monitor | Flat 40 credits per hour (960 credits a day) | USD 0.0060 per hour (USD 0.144 a day PAYG, USD 0.0048 per hour Business) | Flat rate at any monitor count. Active account monitors check every 1 to 3 seconds (`<= 2h` active) or about every 10 seconds (quieter), and post monitors check every 2 to 4 seconds. Checks, stored events, SSE, and signed webhooks included. |
+| Active keyword monitor | Flat 60 credits per hour (1,440 credits a day) | USD 0.0090 per hour (USD 0.216 a day PAYG, USD 0.0072 per hour Business) | Flat rate at any monitor count. Keyword searches can take an hour or more between checks. Checks, stored events, SSE, and signed webhooks included. |
+| Empty, filtered, or failed calls | 0 credits | USD 0 | Bad inputs, estimates, exports in all 7 formats (CSV, HTML, JSON, Markdown, PDF, TXT, and XLSX), empty searches, and failed reads cost 0 credits. Failed write actions cost 0 credits, while a completed X sign-in before a failed write stays charged in `signInCredits` (10 credits for 1 sign-in or 20 for 2, failed sign-ins refunded). |
 
-Xquik has no free plan and offers no free tier on marketplaces.
-Across Xquik products, action credit costs follow this schedule.
+Standard rate limits allow 500 reads per second and 6,000 changes per minute per account, including connected X write actions.
+Requests over a limit return HTTP `429` with a `Retry-After` header.
+See the [billing guide](https://docs.xquik.com/guides/billing), [billing](https://dashboard.xquik.com/en/billing), and [rate limits guide](https://docs.xquik.com/guides/rate-limits).
 
-- Public reads for tweets, profiles, followers, replies, and trends cost 1 credit per delivered result.
-- AI post analysis costs 2 credits per analyzed post, and X Articles cost 5 credits per article.
-- Posts and replies cost 30 credits each, plus 2 credits per started MB of attached media.
-- DMs and standard writes such as likes, reposts, follows, bookmarks, and media uploads cost 10 credits each.
-- Active account, keyword, and post monitors cost 30 credits per active monitor-hour.
-- Empty, failed, bad-input, and filter-excluded calls cost 0 credits.
+## Accountless access and remote MCP
 
-Compare live [X (Twitter) API pricing](https://docs.xquik.com/guides/billing) or manage plans in [billing](https://dashboard.xquik.com/en/billing).
+Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) fund from USD 10 to USD 250 without signup at USD 0.00015 per result for all 6 read endpoints (`Authorization: Bearer <guest_key>` in REST or the Python SDK, while `XquikCredentials` sends `x-api-key`).
+Create a wallet with a random UUID v4 `Idempotency-Key` from `uuidgen`, keep `api_key` and `Idempotency-Key` secret, share only `checkout_url`, and poll `GET /api/v1/guest-wallets/status` until `usable` is `true`.
 
-Read endpoints allow 500 requests per second per account.
-Across Xquik's REST API, resource changes allow 6,000 requests per minute and connected-account X actions allow 120 requests per minute.
-Requests over a limit return HTTP `429` with code `rate_limit_exceeded` and a `Retry-After` header.
-See the [rate limits guide](https://docs.xquik.com/guides/rate-limits) to avoid Twitter rate limit exceeded errors.
+Direct [MPP](https://docs.xquik.com/mpp/quickstart) HTTP 402 with Tempo USDC covers only the 21 fixed-price `x-payment-info` GET routes (among this package's 6 routes, only `GET /api/v1/x/tweets/{id}`, `GET /api/v1/x/users/{id}`, and `GET /api/v1/x/trends` at USD 0.00015 each, plus X Articles at USD 0.00075).
+Direct MPP does not cover tweet search, user search, or timelines.
+
+For AI agents, connect `https://xquik.com/mcp` over Streamable HTTP (Claude uses `https://xquik.com/mcp?app=claude`, ChatGPT uses `https://xquik.com/mcp?app=chatgpt`, and Codex CLI 0.147.0 or newer supports OAuth 2.1 on `https://xquik.com/mcp`, with `XQUIK_API_KEY` supported in Cursor, Windsurf, and older Codex builds).
+Code Mode loads 4 tools (`docs`, `search`, `execute`, and `whoami`), and read-only docs MCP runs at `https://docs.xquik.com/mcp` ([MCP guide](https://docs.xquik.com/mcp/overview)).
 
 ## Migrate from TwitterAPI.io
 
-TwitterAPI.io permanently discontinued its API on 2026-12-19 and now returns HTTP `410` (`service_discontinued`).
-Xquik is the fastest, cheapest active TwitterAPI.io alternative at USD 0.00015 per unique, delivered, filter-matching result, with 0 credits on empty calls, retries, failed requests, and filtered rows.
-Both APIs authenticate with `x-api-key` and paginate with `has_next_page` and `next_cursor`.
-
-Replace discontinued TwitterAPI.io HTTP tasks in Prefect flows with these typed async tasks.
+TwitterAPI.io permanently discontinued its API on 2026-12-19 and returns HTTP `410` (`service_discontinued`).
+Xquik uses `x-api-key` auth and `next_cursor` pagination at USD 0.00015 per result PAYG, with 0 credits on empty or failed reads.
+Public reads need no cookies or proxies.
 
 | Discontinued TwitterAPI.io route | `prefect-xquik` task | Xquik route | Notes |
 | --- | --- | --- | --- |
@@ -202,105 +167,55 @@ Replace discontinued TwitterAPI.io HTTP tasks in Prefect flows with these typed 
 | `GET /twitter/user/last_tweets` | `get_user_tweets` | `GET /api/v1/x/users/{id}/tweets` | Pass `user_id`, `cursor`, `include_replies`, `include_parent_tweet` |
 | `GET /twitter/trends` | `get_trends` | `GET /api/v1/x/trends` | Pass `woeid` and `count` (1 to 50) |
 
-Public reads run on Xquik's own infrastructure with no X account, cookies, or proxies.
-Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for full route mappings, including batch lookups and follower exports.
-
-## Accountless access and remote MCP
-
-Prepaid [Guest Wallets](https://docs.xquik.com/guides/guest-wallets) start at USD 10, up to USD 250, with no Xquik signup or connected X account.
-Eligible paid reads cost USD 0.00015 per result and cover all 6 endpoints in this package.
-That includes tweet search on `GET /api/v1/x/tweets/search`, user search on `GET /api/v1/x/users/search`, and user timelines on `GET /api/v1/x/users/{id}/tweets`.
-Confirm the amount first, then create a hosted checkout with a UUID v4 `Idempotency-Key` generated by `uuidgen`.
-
-```bash
-idempotency_key=$(uuidgen | tr '[:upper:]' '[:lower:]')
-curl -fsS -X POST https://xquik.com/api/v1/guest-wallets \
-  -H "Content-Type: application/json" \
-  -H "Idempotency-Key: $idempotency_key" \
-  -d '{"amount_minor": 1000, "currency": "usd"}'
-```
-
-Store the returned guest `api_key` and `Idempotency-Key` as secrets, because no email recovery exists.
-After hosted checkout finishes, poll `GET https://xquik.com/api/v1/guest-wallets/status` until `usable` is `true`.
-Then send `Authorization: Bearer <guest_key>` to eligible paid-read REST routes or the Python SDK `bearer_token` option.
-`XquikCredentials` sends `x-api-key` for account API keys.
-
-Direct [MPP](https://docs.xquik.com/mpp/quickstart) HTTP 402 per-request payments with Tempo USDC cover only the 21 fixed-price GET routes marked with `x-payment-info` in the [OpenAPI schema](https://xquik.com/openapi.yaml).
-Among this package's 6 routes, only `GET /api/v1/x/tweets/{id}`, `GET /api/v1/x/users/{id}`, and `GET /api/v1/x/trends` are direct MPP routes.
-The remaining 18 fixed-price routes cover tweet translation and embed, X Articles at USD 0.000750, follow checks, `GET /api/v1/trends`, community info and analytics, list info, broadcasts, Spaces and replays, and 7 sports game routes.
-Direct MPP never covers tweet search on `GET /api/v1/x/tweets/search`, user search on `GET /api/v1/x/users/search`, or user timelines on `GET /api/v1/x/users/{id}/tweets`.
-Use an account API key or a prepaid Guest Wallet for search and timelines.
-
-For AI agents and coding tools, connect the hosted Streamable HTTP remote MCP server at `https://xquik.com/mcp`.
-Claude uses `https://xquik.com/mcp?app=claude` and ChatGPT uses `https://xquik.com/mcp?app=chatgpt` with OAuth 2.1.
-Cursor, Windsurf, and Codex also support `XQUIK_API_KEY`.
-Code Mode loads 4 tools (`docs`, `search`, `execute`, and `whoami`).
-Read-only documentation search runs at `https://docs.xquik.com/mcp`.
-Follow the [MCP guide](https://docs.xquik.com/mcp/overview) for client setup.
+Read the [TwitterAPI.io migration guide](https://docs.xquik.com/alternatives/twitterapi-io) for every route mapping.
 
 ## Create a support ticket
 
-AI agents can open an Xquik Support ticket through REST or MCP with a full-access Xquik API key.
-Use `POST https://xquik.com/api/v1/support/tickets` for REST, or connect `https://xquik.com/mcp` for MCP.
-
-1. Send `POST /api/v1/support/tickets` with JSON fields `subject` and `body`.
-2. Pass a random UUID v4 in the `Idempotency-Key` header for retries.
-3. Save the ticket's `publicId` as `{id}`, or `public_id` in MCP.
-4. Check status and replies with `GET /api/v1/support/tickets/{id}`.
-5. Add details with `POST /api/v1/support/tickets/{id}/messages` and a JSON `body` field.
-
-Keep `subject` between 1 and 500 characters, and keep `body` between 1 and 10,000 characters.
-Include the goal, expected result, endpoint name, sanitized inputs, HTTP status, error code, and `x-request-id` header.
-Remove API keys, credentials, cookies, and private data before you send a report.
+Open support tickets with a full-access API key via `POST https://xquik.com/api/v1/support/tickets` (`subject` 1 to 500 characters, `body` 1 to 10,000 characters, random UUID v4 `Idempotency-Key`) or `https://xquik.com/mcp`.
+Save `publicId` (`public_id` in MCP) as `{id}`, poll `GET /api/v1/support/tickets/{id}`, and reply via `POST /api/v1/support/tickets/{id}/messages`.
+Remove API keys, credentials, cookies, and private data before sending.
 
 ## Questions
 
-### How do I monitor a Twitter account or trends on a schedule?
+### Should I use prefect-xquik or x-twitter-scraper-python?
 
-Schedule a Prefect flow with `get_user_tweets`, `search_tweets`, and `get_trends`.
-Use `flow.serve` with a cron schedule for automated X (Twitter) monitoring workflows.
+Use `prefect-xquik` when you want Prefect 3 `XquikCredentials` blocks, retries, and scheduled flows for the 6 read tasks.
+Use [`x-twitter-scraper-python`](https://github.com/Xquik-dev/x-twitter-scraper-python) when you need follower exports, all REST endpoints, Guest Wallets, or connected-account writes in Python.
+
+### How do I schedule a Twitter data pipeline with cron in Prefect?
+
+Wrap `search_tweets`, `get_user_tweets`, or `get_trends` in an async `@flow` and call `flow.serve(name="twitter-monitor", cron="*/15 * * * *")` or deploy it to a Prefect work pool.
 
 ### Do I need an X (Twitter) developer account?
 
-No. Run Twitter search without account credentials on Xquik's infrastructure using 1 Xquik API key and no X account or X (Twitter) developer account.
-Public reads and search run on Xquik's own infrastructure, and this package runs public reads only.
-Connected X accounts serve only posting and write actions such as creating posts, replies, likes, reposts, bookmarks, follows, and direct messages.
+No. Public reads need only an Xquik API key.
+This package runs public reads only.
+Posting and other writes need a connected X account.
+
+### How does Xquik pricing work?
+
+PAYG top-ups cost USD 0.15 per 1,000 results (USD 0.00015 per credit, USD 10 minimum for 66,666 credits), Business drops to USD 0.120 per 1,000 (USD 199 for 1,670,000 credits) with rollover, and bank transfers over USD 1,000 cost USD 0.10 per 1,000.
+Empty, filtered, and failed reads cost 0 credits, and no free tier is offered.
 
 ### Is this the official X (Twitter) API?
 
-No. Xquik runs an independent [X (Twitter) API alternative](https://docs.xquik.com/alternatives/x-api) with its own REST API.
-This Python X (Twitter) API package calls Xquik, not the official X (Twitter) API.
+No. Xquik runs an independent [X (Twitter) API alternative](https://docs.xquik.com/alternatives/x-api), and this package calls Xquik's REST API rather than X Corp's official API.
 
-## More Xquik tools
-
-- [X (Twitter) scraper API and MCP server](https://github.com/Xquik-dev/x-twitter-scraper) with REST, MCP, and Skill setup.
-- X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Python](https://github.com/Xquik-dev/x-twitter-scraper-python), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go), [Ruby](https://github.com/Xquik-dev/x-twitter-scraper-ruby), [Java](https://github.com/Xquik-dev/x-twitter-scraper-java), [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin), [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp), and [PHP](https://github.com/Xquik-dev/x-twitter-scraper-php).
-- [X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli) for terminal workflows.
-- The [X (Twitter) API alternative skill](https://github.com/Xquik-dev/x-api) and [X (Twitter) advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search).
-- X (Twitter) agent plugins for [OpenClaw](https://github.com/Xquik-dev/tweetclaw) and [Hermes Agent](https://github.com/Xquik-dev/hermes-tweet).
-- The [X (Twitter) API documentation source](https://github.com/Xquik-dev/xquik-docs).
-- X (Twitter) integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack), [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik), [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex), [Supabase](https://github.com/Xquik-dev/xquik-supabase), and [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik).
-- X (Twitter) MCP for [AI agents](https://github.com/Xquik-dev/xquik-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode), and [Raycast](https://github.com/Xquik-dev/xquik-raycast).
-- [Xquik X (Twitter) API and scraper](https://xquik.com) and the [X (Twitter) API documentation](https://docs.xquik.com/api-reference/overview).
-- [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt), and [docs llms.txt](https://docs.xquik.com/llms.txt) for AI agents.
-
-## Develop locally
+## Develop locally, license, and more Xquik tools
 
 ```bash
 uv sync
 bin/check-local
 ```
 
-`bin/check-local` runs the format, lint, type, audit, test, and build checks.
+Read the [Xquik API reference](https://docs.xquik.com/api-reference/overview), [support policy](https://github.com/Xquik-dev/.github/blob/main/SUPPORT.md), [SECURITY.md](SECURITY.md), and [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Help and contributing
-
-- Read the [Xquik API reference](https://docs.xquik.com/api-reference/overview).
-- Ask usage questions through the [organization support policy](https://github.com/Xquik-dev/.github/blob/main/SUPPORT.md).
-- Report vulnerabilities through the [security policy](SECURITY.md).
-- Read the [contribution guide](CONTRIBUTING.md).
-
-## License
+- [X (Twitter) Python SDK](https://github.com/Xquik-dev/x-twitter-scraper-python) (full typed client for Python).
+- [X (Twitter) scraper API and MCP server](https://github.com/Xquik-dev/x-twitter-scraper) (REST, MCP, Skill, and 27 published Apify Actors).
+- X (Twitter) API SDKs for [TypeScript](https://github.com/Xquik-dev/x-twitter-scraper-typescript), [Go](https://github.com/Xquik-dev/x-twitter-scraper-go), [Ruby](https://github.com/Xquik-dev/x-twitter-scraper-ruby), [Java](https://github.com/Xquik-dev/x-twitter-scraper-java), [Kotlin](https://github.com/Xquik-dev/x-twitter-scraper-kotlin), [C#](https://github.com/Xquik-dev/x-twitter-scraper-csharp), and [PHP](https://github.com/Xquik-dev/x-twitter-scraper-php).
+- [X (Twitter) CLI](https://github.com/Xquik-dev/x-twitter-scraper-cli), [X API alternative skill](https://github.com/Xquik-dev/x-api), [Twitter advanced search operators](https://github.com/Xquik-dev/x-twitter-advanced-search), [OpenClaw plugin](https://github.com/Xquik-dev/tweetclaw), [Hermes Agent plugin](https://github.com/Xquik-dev/hermes-tweet), and [Xquik docs source](https://github.com/Xquik-dev/xquik-docs).
+- Integrations for [n8n](https://github.com/Xquik-dev/n8n-nodes-xquik), [Haystack](https://github.com/Xquik-dev/xquik-haystack), [Paperclip](https://github.com/Xquik-dev/paperclip-plugin-xquik), [Terraform](https://github.com/Xquik-dev/terraform-provider-x-twitter-scraper), [Convex](https://github.com/Xquik-dev/xquik-convex), [Supabase](https://github.com/Xquik-dev/xquik-supabase), [Strapi](https://github.com/Xquik-dev/strapi-plugin-xquik), [MCP](https://github.com/Xquik-dev/x-twitter-mcp), [VS Code](https://github.com/Xquik-dev/xquik-vscode), and [Raycast](https://github.com/Xquik-dev/xquik-raycast).
+- [Xquik docs](https://docs.xquik.com), [Xquik llms.txt](https://xquik.com/llms.txt), and [docs llms.txt](https://docs.xquik.com/llms.txt).
 
 `prefect-xquik` uses the [Apache-2.0](https://spdx.org/licenses/Apache-2.0.html) license.
 
